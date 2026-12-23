@@ -164,16 +164,19 @@ def stock_zh_a_disclosure_report_cninfo(
         "预披露": "pre_disclosure",
     }
     stock_id_map = ""
-    if market in ("沪深京", "基金"):
+    if market in ("沪深京", "基金", "三板"):
         stock_id_map = __get_stock_json(market)
     category_dict = __get_category_dict()
     url = "http://www.cninfo.com.cn/new/hisAnnouncement/query"
     stock_item = "" if symbol == "" else f"{symbol},{stock_id_map[symbol]}"
     category_item = "" if category == "" else f"{category_dict[category]}"
+    # 上游的三板栏目（column=third）查不到任何公告（2026-12-23 实测，不带任何条件也是 0 条），
+    # 指定股票时不限栏目才能取到；代码和 orgId 已经唯一确定了这只股票
+    column = "" if market == "三板" and symbol != "" else column_map[market]
     payload = {
         "pageNum": "1",
         "pageSize": "30",
-        "column": column_map[market],
+        "column": column,
         "tabName": "fulltext",
         "plate": "",
         "stock": stock_item,
